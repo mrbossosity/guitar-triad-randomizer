@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en" data-theme="neon-genesis">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Guitar Triad Generator</title>
+        <style>
+            /* COLOR THEMES */
+            :root {
+                /* Theme 1: Neon Genesis (Default Dark Prog Synth) */
+                --bg-gradient: linear-gradient(
+                    135deg,
+                    #090613,
+                    #150d2a,
+                    #090613
+                );
+                --bg: #090613;
+                --card-bg: rgba(23, 16, 44, 0.75);
+                --card-border: rgba(138, 43, 226, 0.35);
+                --text-primary: #f1f0f5;
+                --text-secondary: #9a92c4;
+                --accent: #00f0ff;
+                --accent-rgb: 0, 240, 255;
+                --accent-hover: #00d2df;
+                --accent-glow: rgba(0, 240, 255, 0.4);
+                --btn-bg: linear-gradient(135deg, #b000ff, #00f0ff);
+                --btn-text: #ffffff;
+                --control-bg: rgba(30, 22, 58, 0.5);
+                --control-border: rgba(255, 255, 255, 0.05);
+                --error-color: #ff3366;
+                --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            }
+
+            [data-theme="crimson-eclipse"] {
+                /* Theme 2: Crimson Eclipse (Gothic/Symphonic Metal vibe) */
+                --bg-gradient: linear-gradient(
+                    135deg,
+                    #100a0a,
+                    #261111,
+                    #100a0a
+                );
+                --bg: #100a0a;
+                --card-bg: rgba(43, 20, 20, 0.75);
+                --card-border: rgba(220, 20, 60, 0.35);
+                --text-primary: #fbebeb;
+                --text-secondary: #c5a3a3;
+                --accent: #ff2a2a;
+                --accent-rgb: 255, 42, 42;
+                --accent-hover: #e01b1b;
+                --accent-glow: rgba(255, 42, 42, 0.4);
+                --btn-bg: linear-gradient(135deg, #dc143c, #ff6b6b);
+                --btn-text: #ffffff;
+                --control-bg: rgba(56, 26, 26, 0.5);
+                --control-border: rgba(255, 255, 255, 0.05);
+                --error-color: #ff3333;
+                --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            }
+
+            [data-theme="overdrive"] {
+                /* Theme 3: Overdrive (70s Psychedelic/Classic Rock warm vibe) */
+                --bg-gradient: linear-gradient(
+                    135deg,
+                    #15110e,
+                    #2a1f18,
+                    #15110e
+                );
+                --bg: #15110e;
+                --card-bg: rgba(48, 36, 28, 0.75);
+                --card-border: rgba(243, 156, 18, 0.35);
+                --text-primary: #fcf6f0;
+                --text-secondary: #d4c1b2;
+                --accent: #f39c12;
+                --accent-rgb: 243, 156, 18;
+                --accent-hover: #d6840c;
+                --accent-glow: rgba(243, 156, 18, 0.4);
+                --btn-bg: linear-gradient(135deg, #e67e22, #f1c40f);
+                --btn-text: #15110e;
+                --control-bg: rgba(61, 46, 36, 0.5);
+                --control-border: rgba(255, 255, 255, 0.05);
+                --error-color: #e74c3c;
+                --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            }
+
+            [data-theme="prism-light"] {
+                /* Theme 4: Prism Light (Floyd-inspired clean High-Contrast Light Mode) */
+                --bg-gradient: linear-gradient(
+                    135deg,
+                    #f5f6fa,
+                    #e4e7eb,
+                    #f5f6fa
+                );
+                --bg: #f5f6fa;
+                --card-bg: rgba(255, 255, 255, 0.9);
+                --card-border: rgba(44, 62, 80, 0.15);
+                --text-primary: #1e272e;
+                --text-secondary: #57606f;
+                --accent: #2f3542;
+                --accent-rgb: 47, 53, 66;
+                --accent-hover: #747d8c;
+                --accent-glow: rgba(47, 53, 66, 0.15);
+                --btn-bg: linear-gradient(135deg, #2f3542, #747d8c);
+                --btn-text: #ffffff;
+                --control-bg: rgba(255, 255, 255, 0.85);
+                --control-border: rgba(0, 0, 0, 0.08);
+                --error-color: #d63031;
+                --shadow: 0 8px 24px 0 rgba(149, 157, 165, 0.15);
+            }
+
+            /* RESET & BASE */
+            * {
+                box-sizing: border-box;
+                transition:
+                    background 0.3s ease,
+                    border-color 0.3s ease,
+                    color 0.3s ease,
+                    box-shadow 0.3s ease;
+            }
+
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    sans-serif;
+                max-width: 620px;
+                margin: 0 auto;
+                padding: 15px;
+                background: var(--bg);
+                background-image: var(--bg-gradient);
+                color: var(--text-primary);
+                text-align: center;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+
+            /* UTILITY CONTAINER FOR TALL/SHORT VIEWPORTS */
+            .wrapper {
+                margin: auto;
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                text-transform: uppercase;
+                margin: 15px 0 5px 0;
+                background: linear-gradient(
+                    90deg,
+                    var(--text-primary),
+                    var(--text-secondary)
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            /* THEME SELECTOR */
+            .theme-selector {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                margin-bottom: 20px;
+                padding: 4px;
+                background: var(--control-bg);
+                border: 1px solid var(--control-border);
+                border-radius: 30px;
+                align-self: center;
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .theme-btn {
+                background: transparent;
+                border: none;
+                color: var(--text-secondary);
+                padding: 6px 14px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                border-radius: 20px;
+                cursor: pointer;
+                width: auto;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+
+            .theme-btn:hover {
+                color: var(--text-primary);
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+            .theme-btn.active {
+                background: var(--accent);
+                color: var(--bg);
+                box-shadow: 0 0 10px var(--accent-glow);
+            }
+
+            /* REFINED CHORD CARD */
+            .card {
+                background: var(--card-bg);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                padding: 30px 20px;
+                border-radius: 16px;
+                border: 1px solid var(--card-border);
+                box-shadow: var(--shadow);
+                margin-bottom: 20px;
+                min-height: 170px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                position: relative;
+                overflow: hidden;
+            }
+
+            /* Abstract Guitar String Aesthetics behind card */
+            .card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 15%,
+                    rgba(255, 255, 255, 0.01) 15.5%,
+                    transparent 16%
+                );
+                pointer-events: none;
+            }
+
+            .chord-display {
+                font-size: 4rem;
+                font-weight: 900;
+                color: var(--text-primary);
+                margin: 0;
+                letter-spacing: -0.02em;
+                line-height: 1;
+                text-shadow: 0 0 20px rgba(var(--accent-rgb), 0.3);
+            }
+
+            .details-display {
+                font-size: 1.3rem;
+                color: var(--text-secondary);
+                margin-top: 15px;
+                font-weight: 500;
+                line-height: 1.4;
+            }
+
+            /* BUTTON AESTHETICS */
+            button#nextBtn {
+                background: var(--btn-bg);
+                color: var(--btn-text);
+                border: none;
+                padding: 14px 40px;
+                font-size: 1.2rem;
+                font-weight: 800;
+                border-radius: 12px;
+                cursor: pointer;
+                box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.2);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                transition:
+                    transform 0.1s ease,
+                    box-shadow 0.2s ease,
+                    opacity 0.2s ease;
+                width: 100%;
+                outline: none;
+            }
+
+            button#nextBtn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px var(--accent-glow);
+            }
+
+            button#nextBtn:active {
+                transform: translateY(1px);
+                box-shadow: 0 2px 8px var(--accent-glow);
+            }
+
+            /* CONTROL BOARD styling */
+            .controls {
+                background: var(--control-bg);
+                border: 1px solid var(--control-border);
+                padding: 18px 22px;
+                border-radius: 14px;
+                text-align: left;
+                margin-top: 20px;
+                box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+            }
+
+            .controls h3 {
+                margin-top: 0;
+                margin-bottom: 5px;
+                font-size: 1.05rem;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+                color: var(--accent);
+            }
+
+            .control-group {
+                margin-bottom: 15px;
+                border-bottom: 1px solid var(--control-border);
+                padding-bottom: 12px;
+            }
+
+            .control-group:last-child {
+                margin-bottom: 0;
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            .control-group label {
+                display: block;
+                font-weight: 700;
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                margin-bottom: 10px;
+                color: var(--text-secondary);
+            }
+
+            /* CHECKBOX GRID RESTYLING (NO JS CHANGE) */
+            .checkbox-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+                gap: 10px;
+            }
+
+            .checkbox-item {
+                display: flex;
+                align-items: center;
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: var(--text-primary);
+                cursor: pointer;
+                user-select: none;
+            }
+
+            .checkbox-item label {
+                display: inline;
+                margin-bottom: 0;
+                font-weight: 500;
+                text-transform: none;
+                letter-spacing: normal;
+                font-size: 0.9rem;
+                cursor: pointer;
+            }
+
+            /* Custom design matching system checked selectors perfectly */
+            .checkbox-item input[type="checkbox"] {
+                appearance: none;
+                -webkit-appearance: none;
+                width: 18px;
+                height: 18px;
+                border: 1.5px solid var(--text-secondary);
+                border-radius: 5px;
+                background: transparent;
+                cursor: pointer;
+                margin-right: 8px;
+                display: inline-grid;
+                place-content: center;
+                transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+                position: relative;
+            }
+
+            .checkbox-item input[type="checkbox"]::before {
+                content: "";
+                width: 9px;
+                height: 9px;
+                transform: scale(0);
+                transition: transform 0.1s ease-in-out;
+                background-color: var(--bg);
+                box-shadow: inset 1em 1em var(--bg);
+                transform-origin: center;
+                clip-path: polygon(
+                    14% 44%,
+                    0 65%,
+                    50% 100%,
+                    100% 16%,
+                    80% 0%,
+                    43% 62%
+                );
+            }
+
+            /* When checked, make it glow & color fill */
+            .checkbox-item input[type="checkbox"]:checked {
+                background-color: var(--accent);
+                border-color: var(--accent);
+                box-shadow: 0 0 8px var(--accent-glow);
+            }
+
+            .checkbox-item input[type="checkbox"]:checked::before {
+                transform: scale(1);
+            }
+
+            .checkbox-item input[type="checkbox"]:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+
+            .error {
+                color: var(--error-color);
+                font-weight: 600;
+                margin-top: 10px;
+                font-size: 0.85rem;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+
+            /* SPACEBAR SHORTCUT HINT */
+            .shortcut-hint {
+                font-size: 0.7rem;
+                color: var(--text-secondary);
+                margin-top: 10px;
+                opacity: 0.6;
+                letter-spacing: 0.05em;
+            }
+
+            /* SCREEN RESPONSIVENESS (for short displays and mobile viewports) */
+            @media (max-height: 700px) {
+                body {
+                    padding: 10px;
+                    margin: 10px auto;
+                }
+                h1 {
+                    font-size: 1.4rem;
+                    margin: 5px 0;
+                }
+                .card {
+                    padding: 20px 15px;
+                    min-height: 120px;
+                    margin-bottom: 12px;
+                }
+                .chord-display {
+                    font-size: 3rem;
+                }
+                .details-display {
+                    font-size: 1.1rem;
+                    margin-top: 8px;
+                }
+                .controls {
+                    padding: 12px 18px;
+                    margin-top: 12px;
+                }
+                .control-group {
+                    margin-bottom: 8px;
+                    padding-bottom: 8px;
+                }
+                .control-group label {
+                    margin-bottom: 5px;
+                }
+                button#nextBtn {
+                    padding: 10px 30px;
+                    font-size: 1.1rem;
+                }
+                .theme-selector {
+                    margin-bottom: 10px;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .checkbox-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 8px;
+                }
+                .card {
+                    min-height: 140px;
+                }
+                .chord-display {
+                    font-size: 3.2rem;
+                }
+                .details-display {
+                    font-size: 1.1rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrapper">
+            <h1>Guitar Triad Randomizer</h1>
+
+            <!-- Theme Switching Controls -->
+            <div class="theme-selector">
+                <button
+                    class="theme-btn active"
+                    onclick="setTheme('neon-genesis', this)"
+                >
+                    Neon Genesis
+                </button>
+                <button
+                    class="theme-btn"
+                    onclick="setTheme('crimson-eclipse', this)"
+                >
+                    Crimson Eclipse
+                </button>
+                <button class="theme-btn" onclick="setTheme('overdrive', this)">
+                    Overdrive
+                </button>
+                <button
+                    class="theme-btn"
+                    onclick="setTheme('prism-light', this)"
+                >
+                    Prism Light
+                </button>
+            </div>
+
+            <div class="card">
+                <div id="chordOutput" class="chord-display">Click Next</div>
+                <div id="detailsOutput" class="details-display">
+                    Configure your settings below
+                </div>
+            </div>
+
+            <button id="nextBtn" onclick="generateNext()">Next Chord</button>
+            <div id="errorMessage" class="error"></div>
+            <div class="shortcut-hint">
+                [Spacebar] also generates the next chord
+            </div>
+
+            <div class="controls">
+                <h3>Practice Parameters</h3>
+                <p
+                    style="
+                        font-size: 0.75rem;
+                        color: var(--text-secondary);
+                        margin-top: -3px;
+                        margin-bottom: 15px;
+                        opacity: 0.85;
+                    "
+                >
+                    Uncheck items to exclude them from the generator pool.
+                </p>
+
+                <!-- Triad Types -->
+                <div class="control-group">
+                    <label>Triad Types</label>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="type-maj"
+                                value="Major"
+                                checked
+                            /><label for="type-maj">Major</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="type-min"
+                                value="Minor"
+                                checked
+                            /><label for="type-min">Minor</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="type-dim"
+                                value="Diminished"
+                                checked
+                            /><label for="type-dim">Dim (◦)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="type-aug"
+                                value="Augmented"
+                                checked
+                            /><label for="type-aug">Aug (+)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inversions -->
+                <div class="control-group">
+                    <label>Inversions</label>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="inv-root"
+                                value="Root Position"
+                                checked
+                            /><label for="inv-root">Root</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="inv-1st"
+                                value="1st Inversion"
+                                checked
+                            /><label for="inv-1st">1st (3rd bass)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="inv-2nd"
+                                value="2nd Inversion"
+                                checked
+                            /><label for="inv-2nd">2nd (5th bass)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom String -->
+                <div class="control-group">
+                    <label>Lowest Note String</label>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="str-E"
+                                value="Low E (6th)"
+                                checked
+                            /><label for="str-E">E String</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="str-A"
+                                value="A (5th)"
+                                checked
+                            /><label for="str-A">A String</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="str-D"
+                                value="D (4th)"
+                                checked
+                            /><label for="str-D">D String</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                id="str-G"
+                                value="G (3rd)"
+                                checked
+                            /><label for="str-G">G String</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const roots = [
+                "C",
+                "C#",
+                "D",
+                "Eb",
+                "E",
+                "F",
+                "F#",
+                "G",
+                "Ab",
+                "A",
+                "Bb",
+                "B",
+            ];
+
+            // Theme switching handler
+            function setTheme(themeName, btnElement) {
+                document.documentElement.setAttribute("data-theme", themeName);
+                document
+                    .querySelectorAll(".theme-btn")
+                    .forEach((btn) => btn.classList.remove("active"));
+                btnElement.classList.add("active");
+            }
+
+            function getCheckedValues(groupSelector) {
+                const checked = document.querySelectorAll(
+                    groupSelector + ":checked",
+                );
+                return Array.from(checked).map((el) => el.value);
+            }
+
+            function generateNext() {
+                const errorDiv = document.getElementById("errorMessage");
+                errorDiv.innerText = "";
+
+                // Get active parameters from checkboxes
+                const selectedTypes = getCheckedValues('[id^="type-"]');
+                const selectedInversions = getCheckedValues('[id^="inv-"]');
+                const selectedStrings = getCheckedValues('[id^="str-"]');
+
+                // Validation check
+                if (
+                    selectedTypes.length === 0 ||
+                    selectedInversions.length === 0 ||
+                    selectedStrings.length === 0
+                ) {
+                    errorDiv.innerText =
+                        "Error: Please select at least one option from each group!";
+                    return;
+                }
+
+                // Pick random elements
+                const randomRoot =
+                    roots[Math.floor(Math.random() * roots.length)];
+                const randomType =
+                    selectedTypes[
+                        Math.floor(Math.random() * selectedTypes.length)
+                    ];
+                const randomInversion =
+                    selectedInversions[
+                        Math.floor(Math.random() * selectedInversions.length)
+                    ];
+                const randomString =
+                    selectedStrings[
+                        Math.floor(Math.random() * selectedStrings.length)
+                    ];
+
+                // Format shorthand for the big chord display
+                let typeShorthand = "";
+                if (randomType === "Minor") typeShorthand = "m";
+                if (randomType === "Diminished") typeShorthand = "dim";
+                if (randomType === "Augmented") typeShorthand = "+";
+
+                // Update UI
+                document.getElementById("chordOutput").innerText =
+                    `${randomRoot}${typeShorthand}`;
+                document.getElementById("detailsOutput").innerHTML = `
+                <div>${randomInversion}</div>
+                <div style="font-size: 1.1rem; margin-top: 5px; color: var(--accent);">Lowest note on: <strong style="color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--accent);">${randomString} string</strong></div>
+            `;
+            }
+
+            // Spacebar shortcut to cycle chords quickly while holding a guitar
+            window.addEventListener("keydown", function (e) {
+                if (e.code === "Space") {
+                    e.preventDefault(); // Stop page scrolling down
+                    generateNext();
+                }
+            });
+        </script>
+    </body>
+</html>
